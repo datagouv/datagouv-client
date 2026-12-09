@@ -136,3 +136,13 @@ def test_organization_create_dataservice(niquests_mock):
     org = Organization(ORGANIZATION_ID, _client=client, _from_response=organization_metadata)
     created = org.create_dataservice({"title": "New API"})
     assert isinstance(created, Dataservice)
+
+
+def test_dataservice_metrics(niquests_mock):
+    metrics = [{"dataservice_id": DATASERVICE_ID, "metric_month": "2025-02", "monthly_visit": 42}]
+    niquests_mock.get(
+        "https://metric-api.data.gouv.fr/api/dataservices/data/"
+        f"?dataservice_id__exact={DATASERVICE_ID}"
+    ).respond(json={"data": metrics, "links": {"next": None}})
+    ds = Dataservice(DATASERVICE_ID, fetch=False)
+    assert list(ds.get_monthly_traffic_metrics()) == metrics
