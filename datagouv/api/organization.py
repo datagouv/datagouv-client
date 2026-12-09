@@ -10,6 +10,7 @@ from datagouv.utils.retry import simple_connection_retry
 
 class Organization(BaseObject):
     _datasets: list[Dataset] | None = None
+    _dataservices: list[Dataservice] | None = None
     _attributes = [
         "badges",
         "business_number_id",
@@ -43,6 +44,7 @@ class Organization(BaseObject):
     def refresh(self, _from_response: dict | None = None):
         metadata = super().refresh(_from_response)
         self._datasets = None
+        self._dataservices = None
         return metadata
 
     @property
@@ -55,6 +57,18 @@ class Organization(BaseObject):
                 )
             ]
         yield from self._datasets
+
+    @property
+    def dataservices(self) -> Iterator[Dataservice]:
+        """Third-party APIs (platform object: dataservice) published by this organization."""
+        if self._dataservices is None:
+            self._dataservices = [
+                Dataservice(item["id"], _client=self._client, _from_response=item)
+                for item in self._client.get_all_from_api_query(
+                    f"api/1/dataservices/?organization={self.id}"
+                )
+            ]
+        yield from self._dataservices
 
     def create_dataset(self, payload: dict) -> Dataset:
         # we don't simply heritate from DatasetCreator to have a different method name

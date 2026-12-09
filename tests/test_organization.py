@@ -5,11 +5,13 @@ from conftest import (
     DATAGOUV_URL,
     ORGANIZATION_ID,
     OWNER_ID,
+    dataservice_metadata,
     dataset_metadata,
     organization_metadata,
 )
 
 from datagouv.api.client import Client
+from datagouv.api.dataservice import Dataservice
 from datagouv.api.dataset import Dataset
 from datagouv.api.organization import Organization
 from datagouv.utils.base_object import BaseObject
@@ -34,6 +36,7 @@ def test_organization_attributes_and_methods(organization_api_call):
             "uri",
             "front_url",
             "datasets",
+            "dataservices",
             "create_dataset",
             "create_dataservice",
         ]
@@ -84,6 +87,16 @@ def test_datasets(niquests_mock):
     datasets = list(o_from_response.datasets)
     assert len(datasets) == 1
     assert isinstance(datasets[0], Dataset)
+
+
+def test_dataservices(niquests_mock):
+    niquests_mock.get(f"{DATAGOUV_URL}api/1/dataservices/?organization={ORGANIZATION_ID}").respond(
+        json={"data": [dataservice_metadata], "next_page": None}
+    )
+    o_from_response = Organization(ORGANIZATION_ID, _from_response=organization_metadata)
+    dataservices = list(o_from_response.dataservices)
+    assert len(dataservices) == 1
+    assert isinstance(dataservices[0], Dataservice)
 
 
 def test_organization_no_fetch():
