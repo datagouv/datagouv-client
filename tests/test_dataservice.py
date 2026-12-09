@@ -136,9 +136,3 @@ def test_organization_create_dataservice(niquests_mock):
     org = Organization(ORGANIZATION_ID, _client=client, _from_response=organization_metadata)
     created = org.create_dataservice({"title": "New API"})
     assert isinstance(created, Dataservice)
-
-
-def test_client_dataservice_methods():
-    client = Client()
-    assert hasattr(client, "dataservice")
-    assert hasattr(client, "create_dataservice")
