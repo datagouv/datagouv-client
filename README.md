@@ -10,7 +10,7 @@ A Python wrapper for the data.gouv.fr API that allows you to interact easily wit
 pip install datagouv-client
 ```
 
-**Requirements:** Python >= 3.10
+**Requirements:** Python >= 3.11
 
 > **CLI users:** the command-line interface has moved to [`datagouv-cli`](https://github.com/datagouv/datagouv-cli). Install it via apt, Homebrew, or a release binary — see that repository for instructions.
 
