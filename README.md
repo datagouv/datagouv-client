@@ -5,7 +5,7 @@
 [![CircleCI](https://circleci.com/gh/datagouv/datagouv_client.svg?style=svg)](https://circleci.com/gh/datagouv/datagouv_client)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-A Python wrapper for the data.gouv.fr API that allows you to interact easily with datasets, resources, topics, and published APIs (dataservices) across all three platforms (`prod`/`www`, `demo`, and `dev`). Install it through [PyPI](https://pypi.org/project/datagouv-client/):
+A Python wrapper for the data.gouv.fr API that allows you to interact easily with datasets, resources, topics, and third-party APIs (dataservices) across all three platforms (`prod`/`www`, `demo`, and `dev`). Install it through [PyPI](https://pypi.org/project/datagouv-client/):
 ```bash
 pip install datagouv-client
 ```
@@ -34,7 +34,7 @@ topic = Topic("68b6e6dbdac745f47d4ff6e0")
 elements = topic.elements
 datasets = topic.datasets
 
-# Get a published API (dataservice on the platform)
+# Get a third-party API (called "dataservice" in the code)
 api = Dataservice("673b0e6774a23d9eac2af8ce")
 print(f"API: {api.title}")
 print(f"Base URL: {api.base_api_url}")
@@ -108,7 +108,7 @@ for dat in organization.datasets:
 api = Dataservice("673b0e6774a23d9eac2af8ce")  # you can find an API's id on its page on data.gouv.fr
 print(api.title)
 print(api.description)
-print(api.base_api_url)  # the URL of the published API itself
+print(api.base_api_url)  # the URL of the third-party API itself
 print(api.machine_documentation_url)  # OpenAPI/Swagger spec, if available
 print(api.organization_id)
 print(api)  # this displays all the attributes of the API as a dict
@@ -168,7 +168,7 @@ The metrics differ depending on the object:
     "monthly_visit_dataservice": 456
 }
 ```
-- for published APIs (dataservices):
+- for third-party APIs (dataservices):
 ```json
 {
     "__id": 249,
@@ -191,7 +191,7 @@ client = Client(
 ```
 > **Note:** You can find your API key on https://www.data.gouv.fr/fr/admin/me/ (don't forget to change the prefix to get the key from the right environment).
 
-Once your client is set up, you can instantiate datasets, resources, and published APIs from it. Of course, **you will only be allowed to modify objects according to your rights** (so objects created by you or an organization you are part of):
+Once your client is set up, you can instantiate datasets, resources, and third-party APIs from it. Of course, **you will only be allowed to modify objects according to your rights** (so objects created by you or an organization you are part of):
 ```python
 dataset = client.dataset("5d13a8b6634f41070a43dff3")
 # this is also a Dataset instance, with all the same attributes as above, but since you're authenticated, you have access to new methods
@@ -217,14 +217,14 @@ for idx, res in enumerate(dataset.resources):
 # either with a specific Resource field and order, or with a custom sorting function that takes and returns a list of Resource objects
 dataset.sort_resources(by="title.asc")  # the expected syntax is <field>.<order> (order being 'asc' or 'desc')
 
-# published APIs (dataservices) work the same way
+# third-party APIs (dataservices) work the same way
 api = client.dataservice("673b0e6774a23d9eac2af8ce")
 api.update({"title": "A brand new title"})
 print(api.title)  # -> "A brand new title"
 api.delete()  # delete the API, use with caution!
 ```
 
-With an authenticated client, you are also allowed to create datasets, resources, and published APIs on the environment you specified:
+With an authenticated client, you are also allowed to create datasets, resources, and third-party APIs on the environment you specified:
 ```python
 dataset = client.create_dataset(
     {
@@ -244,7 +244,7 @@ dataset = organization.create_dataset(
     }
 )
 
-# create a published API (dataservice on the platform)
+# create a third-party API
 api = client.create_dataservice(
     {
         "title": "New API",
