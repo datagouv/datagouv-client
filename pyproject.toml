@@ -15,7 +15,7 @@ keywords = ["api", "wrapper", "datagouv"]
 [dependency-groups]
 dev = [
     "niquests-mock>=0.4.0,<1",
-    "pytest>=8.0.0,<9",
+    "pytest>=8.0.0,<10",
     "ruff>=0.11.2",
 ]
 
