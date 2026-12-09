@@ -2,7 +2,7 @@
 
 # **datagouv-client**
 
-[![CircleCI](https://circleci.com/gh/datagouv/datagouv_client.svg?style=svg)](https://circleci.com/gh/datagouv/datagouv_client)
+[![CI](https://github.com/datagouv/datagouv-client/actions/workflows/ci.yml/badge.svg)](https://github.com/datagouv/datagouv-client/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 A Python wrapper for the data.gouv.fr API that allows you to interact easily with datasets and resources across all three platforms (`prod`/`www`, `demo`, and `dev`). Install it through [PyPI](https://pypi.org/project/datagouv-client/):
