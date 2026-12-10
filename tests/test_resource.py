@@ -135,6 +135,20 @@ def test_resource_download(
     os.remove(local_name)
 
 
+def test_download_does_not_send_api_key(niquests_mock, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    r = Resource("id", dataset_id="ds", fetch=False, _client=Client(api_key="SUPER_SECRET"))
+    r.url, r.format = "https://example.com/file", "csv"
+    head = niquests_mock.head(r.url).respond(status_code=200)
+    get = niquests_mock.get(r.url).respond(status_code=200, content=b"a,b,c")
+    r.download()
+    r.download_buffer(headers={"X-Custom": "kept"})
+    requests = [call.request for call in [*head.calls, *get.calls]]
+    assert len(requests) == 3
+    assert all("X-API-KEY" not in request.headers for request in requests)
+    assert requests[-1].headers["X-Custom"] == "kept"
+
+
 @pytest.mark.parametrize(
     "payload,status_code,text,chunk_size,expect_exception",
     [
