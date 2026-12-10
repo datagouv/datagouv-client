@@ -16,7 +16,7 @@ def log_retry_attempt(state):
 
 
 def _simple_connection_retry(
-    always_raise_exceptions=(PermissionError, ValueError),
+    always_raise_exceptions=(PermissionError, TypeError, ValueError),
     attempts=5,
     func=log_retry_attempt,
     wait=_DEFAULT_WAIT,

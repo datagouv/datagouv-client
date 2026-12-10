@@ -22,6 +22,7 @@ def assert_auth(client: Client) -> None:
 class BaseObject:
     uri: str
     _attributes: ClassVar[list[str]] = []
+    _update_method: ClassVar[str] = "PUT"
 
     def __init__(self, id: str, _client: Client = DEFAULT_CLIENT):
         if self.__class__.__name__ == "BaseObject":
@@ -56,9 +57,11 @@ class BaseObject:
     @simple_connection_retry
     def update(self, payload: dict) -> niquests.Response:
         assert_auth(self._client)
+        if type(payload) is not dict:
+            raise TypeError(f"payload should be a dictionary and not {type(payload)}")
         if self._client.verbose:
-            logger.info(f"🔁 Putting {self.uri} with {payload}")
-        r = self._client.session.put(self.uri, json=payload)
+            logger.info(f"🔁 Updating {self.uri} with {payload}")
+        r = self._client.session.request(self._update_method, self.uri, json=payload)
         try:
             r.raise_for_status()
         except Exception as e:

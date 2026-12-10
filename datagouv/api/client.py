@@ -7,7 +7,7 @@ import niquests
 from datagouv.utils.errors import DatagouvAPIError
 
 if TYPE_CHECKING:
-    from datagouv import Dataset, Organization, Resource, Topic
+    from datagouv import Dataservice, Dataset, Organization, Resource, Topic
 
 PYTHON_USER_AGENT = {"User-Agent": f"datagouv-python/{version('datagouv_client')}"}
 
@@ -73,10 +73,22 @@ class Client:
 
         return Dataset(id, _client=self, **kwargs)
 
+    def dataservice(self, id: str, **kwargs) -> "Dataservice":
+        """Load a published third-party API (platform object: dataservice)."""
+        from datagouv.api.dataservice import Dataservice
+
+        return Dataservice(id, _client=self, **kwargs)
+
     def create_dataset(self, payload: dict) -> "Dataset":
         from datagouv.api.dataset import DatasetCreator
 
         return DatasetCreator(_client=self).create(payload=payload)
+
+    def create_dataservice(self, payload: dict) -> "Dataservice":
+        """Create a published third-party API (platform object: dataservice)."""
+        from datagouv.api.dataservice import DataserviceCreator
+
+        return DataserviceCreator(_client=self).create(payload=payload)
 
     def topic(self, id: str, **kwargs) -> "Topic":
         from datagouv.api.topic import Topic
@@ -104,8 +116,8 @@ class Client:
         next_page: str = "next_page",
         mask: str | None = None,
         _ignore_base_url: bool = False,
-        cast_as: "Dataset|Organization|Resource|Topic|None" = None,
-    ) -> Iterator["Dataset|Organization|Resource|Topic|dict"]:
+        cast_as: type["Dataset | Dataservice | Organization | Resource | Topic"] | None = None,
+    ) -> Iterator["Dataset | Dataservice | Organization | Resource | Topic | dict"]:
         """⚠️ only for paginated endpoints"""
 
         def get_link_next_page(elem: dict, separated_keys: str) -> str | None:
@@ -119,8 +131,8 @@ class Client:
         def cast_elem(
             elem: dict,
             client: Client,
-            cast_as: "Dataset|Organization|Resource|Topic|None",
-        ) -> "Dataset|Organization|Resource|Topic|dict":
+            cast_as: type["Dataset | Dataservice | Organization | Resource | Topic"] | None,
+        ) -> "Dataset | Dataservice | Organization | Resource | Topic | dict":
             return (
                 elem
                 if cast_as is None

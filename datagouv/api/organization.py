@@ -3,6 +3,7 @@ from collections.abc import Iterator
 from typing import ClassVar
 
 from datagouv.api.client import DEFAULT_CLIENT, Client
+from datagouv.api.dataservice import Dataservice, DataserviceCreator
 from datagouv.api.dataset import Dataset, DatasetCreator
 from datagouv.utils.base_object import BaseObject, Creator, assert_auth
 from datagouv.utils.errors import DatagouvAPIError
@@ -13,6 +14,7 @@ logger = logging.getLogger(__name__)
 
 class Organization(BaseObject):
     _datasets: list[Dataset] | None = None
+    _dataservices: list[Dataservice] | None = None
     _attributes: ClassVar[list[str]] = [
         "badges",
         "business_number_id",
@@ -46,6 +48,7 @@ class Organization(BaseObject):
     def refresh(self, _from_response: dict | None = None):
         metadata = super().refresh(_from_response)
         self._datasets = None
+        self._dataservices = None
         return metadata
 
     @property
@@ -59,6 +62,18 @@ class Organization(BaseObject):
             ]
         yield from self._datasets
 
+    @property
+    def dataservices(self) -> Iterator[Dataservice]:
+        """Third-party APIs (platform object: dataservice) published by this organization."""
+        if self._dataservices is None:
+            self._dataservices = [
+                Dataservice(item["id"], _client=self._client, _from_response=item)
+                for item in self._client.get_all_from_api_query(
+                    f"api/1/dataservices/?organization={self.id}"
+                )
+            ]
+        yield from self._dataservices
+
     def create_dataset(self, payload: dict) -> Dataset:
         # we don't simply heritate from DatasetCreator to have a different method name
         for key in ["organization", "owner"]:
@@ -68,6 +83,18 @@ class Organization(BaseObject):
                     "from an organization, it will be attached to it."
                 )
         return DatasetCreator(_client=self._client).create(
+            payload=payload | {"organization": self.id}
+        )
+
+    def create_dataservice(self, payload: dict) -> Dataservice:
+        # we don't simply heritate from DataserviceCreator to have a different method name
+        for key in ["organization", "owner"]:
+            if payload.get(key):
+                raise ValueError(
+                    f"It is not possible to specify the {key} when creating a dataservice "
+                    "from an organization, it will be attached to it."
+                )
+        return DataserviceCreator(_client=self._client).create(
             payload=payload | {"organization": self.id}
         )
 
