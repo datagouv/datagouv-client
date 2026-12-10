@@ -9,8 +9,6 @@ import re
 from collections.abc import Iterator
 from typing import ClassVar
 
-import niquests
-
 from datagouv.api.client import DEFAULT_CLIENT, Client
 from datagouv.api.dataset import Dataset
 from datagouv.utils.base_object import BaseObject, Creator, assert_auth
@@ -23,6 +21,7 @@ logger = logging.getLogger(__name__)
 class Dataservice(BaseObject):
     """A published third-party API on data.gouv.fr (platform model: dataservice)."""
 
+    _update_method: ClassVar[str] = "PATCH"
     _attributes: ClassVar[list[str]] = [
         "access_audiences",
         "access_type",
@@ -58,22 +57,6 @@ class Dataservice(BaseObject):
 
     def __call__(self, *args, **kwargs):
         return Dataservice(*args, **kwargs)
-
-    # TODO: to avoid code duplication, _update_method could be a class-level attribute
-    def update(self, payload: dict) -> niquests.Response:
-        assert_auth(self._client)
-        if not isinstance(payload, dict):
-            raise TypeError(f"payload should be a dictionary and not {type(payload)}")
-
-        if self._client.verbose:
-            logger.info(f"🔁 Putting {self.uri} with {payload}")
-        r = self._client.session.patch(self.uri, json=payload)
-        try:
-            r.raise_for_status()
-        except Exception as e:
-            raise DatagouvAPIError(r.text) from e
-        self.refresh(_from_response=r.json())
-        return r
 
     @property
     def organization_id(self) -> str | None:
