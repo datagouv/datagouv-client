@@ -162,7 +162,9 @@ class Resource(BaseObject):
             ) from e
 
     def _iter_download(self, chunk_size: int = 8192, **kwargs):
-        with self._client.session.get(self.url, stream=True, **kwargs) as r:
+        # the file may be hosted by a third party, the API key must not be sent
+        headers = {"X-API-KEY": None} | (kwargs.pop("headers", None) or {})
+        with self._client.session.get(self.url, stream=True, headers=headers, **kwargs) as r:
             try:
                 r.raise_for_status()
             except Exception as e:
@@ -210,7 +212,7 @@ class Resource(BaseObject):
                 # url seems to be ending with the file's name, we use it
                 path = Path(found[0])
             else:
-                head = self._client.session.head(self.url)
+                head = self._client.session.head(self.url, headers={"X-API-KEY": None})
                 if head.status_code == 200 and head.headers.get("content-disposition"):
                     # check if the headers indicate a filename
                     found = re.findall(
