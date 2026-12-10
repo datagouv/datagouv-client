@@ -7,7 +7,7 @@ dependencies = [
     "niquests>=3.19.0,<4",
     "tenacity>=9.0.0,<10",
 ]
-requires-python = ">=3.10,<3.15"
+requires-python = ">=3.11,<3.16"
 license = "MIT"
 readme = "README.md"
 keywords = ["api", "wrapper", "datagouv"]
@@ -15,7 +15,7 @@ keywords = ["api", "wrapper", "datagouv"]
 [dependency-groups]
 dev = [
     "niquests-mock>=0.4.0,<1",
-    "pytest>=8.0.0,<9",
+    "pytest>=9.0.3,<10",
     "ruff>=0.11.2",
 ]
 
@@ -26,9 +26,6 @@ Source = "https://github.com/datagouv/datagouv_client"
 requires = ["setuptools>=68", "wheel", "setuptools_scm"]
 build-backend = "setuptools.build_meta"
 
-[tool.setuptools.package-data]
-csv_detective = ["CHANGELOG.md", "LICENSE", "README.md"]
-
 [tool.setuptools_scm]
 version_scheme = "guess-next-dev"
 local_scheme = "no-local-version"
@@ -37,7 +34,6 @@ local_scheme = "no-local-version"
 pythonpath = ["."]
 
 [tool.ruff]
-lint = { extend-select = ["I"] } # ["I"] is to also sort imports with an isort rule
 line-length = 100
 
 [project.scripts]

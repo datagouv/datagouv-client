@@ -6,20 +6,24 @@ They are not the data.gouv.fr REST API, nor the Tabular API.
 
 import logging
 import re
-from typing import Iterator, Optional
+from collections.abc import Iterator
+from typing import ClassVar
 
 import niquests
 
-from datagouv.api.client import Client
+from datagouv.api.client import DEFAULT_CLIENT, Client
 from datagouv.api.dataset import Dataset
 from datagouv.utils.base_object import BaseObject, Creator, assert_auth
+from datagouv.utils.errors import DatagouvAPIError
 from datagouv.utils.retry import simple_connection_retry
+
+logger = logging.getLogger(__name__)
 
 
 class Dataservice(BaseObject):
     """A published third-party API on data.gouv.fr (platform model: dataservice)."""
 
-    _attributes = [
+    _attributes: ClassVar[list[str]] = [
         "access_audiences",
         "access_type",
         "badges",
@@ -43,7 +47,7 @@ class Dataservice(BaseObject):
         self,
         id: str,
         fetch: bool = True,
-        _client: Client = Client(),
+        _client: Client = DEFAULT_CLIENT,
         _from_response: dict | None = None,
     ):
         BaseObject.__init__(self, id, _client)
@@ -62,21 +66,24 @@ class Dataservice(BaseObject):
             raise TypeError(f"payload should be a dictionary and not {type(payload)}")
 
         if self._client.verbose:
-            logging.info(f"🔁 Putting {self.uri} with {payload}")
+            logger.info(f"🔁 Putting {self.uri} with {payload}")
         r = self._client.session.patch(self.uri, json=payload)
-        r.raise_for_status()
+        try:
+            r.raise_for_status()
+        except Exception as e:
+            raise DatagouvAPIError(r.text) from e
         self.refresh(_from_response=r.json())
         return r
 
     @property
-    def organization_id(self) -> Optional[str]:
+    def organization_id(self) -> str | None:
         if self.organization:  # type: ignore
             return self.organization["id"]  # type: ignore
 
     @property
     def associated_datasets(self) -> Iterator[Dataset]:
         if not re.fullmatch(r"[0-9a-f]{24}", self.id):
-            raise Exception(
+            raise ValueError(
                 f"Current API's ID is a slug : {self.id}. Please recreate the object with its ID."
             )
         url = f"api/1/datasets/?dataservice={self.id}"
@@ -89,11 +96,11 @@ class DataserviceCreator(Creator):
     def create(self, payload: dict) -> Dataservice:
         assert_auth(self._client)
         if self._client.verbose:
-            logging.info(f"Creating third-party API '{payload['title']}'")
+            logger.info(f"Creating third-party API '{payload['title']}'")
         r = self._client.session.post(f"{self._client.base_url}/api/1/dataservices/", json=payload)
         try:
             r.raise_for_status()
         except Exception as e:
-            raise Exception(r.text) from e
+            raise DatagouvAPIError(r.text) from e
         metadata = r.json()
         return Dataservice(metadata["id"], _client=self._client, _from_response=metadata)

@@ -72,8 +72,8 @@ def test_dataservice_update(dataservice_api_call, niquests_mock):
     ds = client.dataservice(DATASERVICE_ID)
     response = ds.update(payload)
     assert response.status_code == 200
-    for attr in payload:
-        assert getattr(ds, attr) == payload[attr]
+    for attr, value in payload.items():
+        assert getattr(ds, attr) == value
 
 
 def test_dataservice_update_invalid_payload():
