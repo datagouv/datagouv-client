@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.0 (2026-12-10)
+
+- chore: enforce Python versions compat ([#76](https://github.com/datagouv/datagouv_client/pull/76))
+- chore: fix linting ([#73](https://github.com/datagouv/datagouv_client/pull/73))
+- chore: upgrade dependencies ([#72](https://github.com/datagouv/datagouv_client/pull/72))
+- feat: add private attribute to dataset ([#71](https://github.com/datagouv/datagouv_client/pull/71))
+- feat: dataservices ([#69](https://github.com/datagouv/datagouv_client/pull/69))
+- fix: remove wrong section in pyproject ([#80](https://github.com/datagouv/datagouv_client/pull/80))
+- fix(resource): adjust headers for file downloads ([#81](https://github.com/datagouv/datagouv_client/pull/81))
+
+
 ## 0.5.1 (2026-10-05)
 
 - feat: add license attribute to dataset ([#70](https://github.com/datagouv/datagouv_client/pull/70))
