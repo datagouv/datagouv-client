@@ -91,11 +91,6 @@ class Resource(BaseObject):
     def update(self, payload: dict, file_to_upload: str | None = None, timeout: int = 30):
         assert_auth(self._client)
         if file_to_upload:
-            if self.filetype != "file":
-                raise ValueError(
-                    "This resource is not static, you can't upload a file. "
-                    "To modify the URL it points to, please use the `url` field in the payload."
-                )
             if self._client.verbose:
                 logging.info(f"⬆️ Posting file {file_to_upload} into {self.uri}")
             try:

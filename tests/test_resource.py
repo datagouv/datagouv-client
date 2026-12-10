@@ -74,12 +74,19 @@ def test_dataset(dataset_api_call):
     assert isinstance(r_from_response.dataset, Dataset)
 
 
-def test_upload_file_into_remote(remote_resource_api2_call):
+def test_upload_file_into_remote(remote_resource_api2_call, niquests_mock):
     client = Client(api_key="SUPER_SECRET")
     res = client.resource(RESOURCE_ID)
     assert res.filetype == "remote"
-    with pytest.raises(ValueError):
-        res.update({}, "path/to/file.csv")
+    resource_url = f"https://www.data.gouv.fr/api/1/datasets/{res.dataset_id}/resources/{res.id}/"
+    upload = niquests_mock.post(f"{resource_url}upload/").respond(
+        json=resource_metadata_api1, status_code=200
+    )
+    niquests_mock.put(resource_url).respond(json=resource_metadata_api1, status_code=200)
+
+    res.update({}, "tests/resource_metadata_api1.json")
+
+    assert upload.called
 
 
 def test_resource_no_fetch():
