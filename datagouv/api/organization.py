@@ -87,7 +87,7 @@ class Organization(BaseObject):
         for key in ["organization", "owner"]:
             if payload.get(key):
                 raise ValueError(
-                    f"It is not possible to specify the {key} when creating an API "
+                    f"It is not possible to specify the {key} when creating a dataservice "
                     "from an organization, it will be attached to it."
                 )
         return DataserviceCreator(_client=self._client).create(
