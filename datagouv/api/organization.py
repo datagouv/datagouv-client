@@ -87,7 +87,7 @@ class Organization(BaseObject):
         )
 
     def create_dataservice(self, payload: dict) -> Dataservice:
-        # we don't simply heritate from DatasetCreator to have a different method name
+        # we don't simply heritate from DataserviceCreator to have a different method name
         for key in ["organization", "owner"]:
             if payload.get(key):
                 raise ValueError(
